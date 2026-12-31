@@ -1,0 +1,2091 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis & Kamus Kotoba Beton & Mortar</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --header: #1e293b;
+    --header-dark: #0f172a;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --ok: #16a34a;
+    --ok-soft: #dcfce7;
+    --bad: #dc2626;
+    --bad-soft: #fee2e2;
+    --warn: #d97706;
+    --warn-soft: #fef3c7;
+    --radius: 14px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", "Noto Sans JP", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  button, input, select {
+    font-family: inherit;
+    font-size: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    background: none;
+    transition: background-color 0.15s ease, transform 0.1s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  button:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  /* Header */
+  .app-header {
+    background: var(--header);
+    color: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.18);
+  }
+
+  .header-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: #cbd5e1;
+  }
+
+  .nav-tabs {
+    display: flex;
+    background: var(--header-dark);
+    padding: 4px;
+    border-radius: 12px;
+    gap: 4px;
+    flex: 1;
+    max-width: 360px;
+    justify-content: space-between;
+  }
+
+  .tab-btn {
+    flex: 1;
+    color: #cbd5e1;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .tab-btn:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .tab-btn.active {
+    background: #fff;
+    color: var(--header-dark);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  }
+
+  .badge {
+    background: var(--bad);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    min-width: 18px;
+    text-align: center;
+  }
+
+  .badge.zero {
+    display: none;
+  }
+
+  /* Main Layout */
+  .container {
+    width: 100%;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 18px 16px 40px;
+    flex: 1;
+  }
+
+  .view {
+    display: none;
+  }
+
+  .view.active {
+    display: block;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid transparent;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+  }
+
+  .btn-secondary {
+    background: #f1f5f9;
+    color: var(--text);
+    border-color: var(--border);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: #e2e8f0;
+  }
+
+  .btn-danger {
+    background: var(--bad-soft);
+    color: var(--bad);
+    border-color: #fecaca;
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: #fecaca;
+  }
+
+  .btn-toggle.on {
+    background: var(--header);
+    color: #fff;
+    border-color: var(--header);
+  }
+
+  .btn-audio {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid #bfdbfe;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .btn-audio:hover {
+    background: #dbeafe;
+  }
+
+  /* Stats Bar */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .stat-val {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--header);
+    margin-top: 2px;
+  }
+
+  /* Settings Grid */
+  .settings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 5px;
+    letter-spacing: 0.03em;
+  }
+
+  .field select,
+  .field input[type="text"],
+  .search-input {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    font-size: 13px;
+    outline: none;
+  }
+
+  .field select:focus,
+  .search-input:focus {
+    border-color: var(--primary);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+
+  .check-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    height: 38px;
+  }
+
+  .check-pill input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary);
+  }
+
+  /* Chips */
+  .chips-scroll {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .chip {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .chip:hover {
+    background: #f8fafc;
+  }
+
+  .chip.active {
+    background: var(--header);
+    color: #fff;
+    border-color: var(--header);
+  }
+
+  /* Quiz Categories Grid */
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+  }
+
+  .cat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: left;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .cat-card:hover {
+    border-color: var(--primary);
+    background: #f8fafc;
+  }
+
+  .cat-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .cat-pill-count {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: #f1f5f9;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .cat-jp {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--header-dark);
+  }
+
+  .cat-id {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--ok);
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  /* Quiz Active Screen */
+  .quiz-wrap {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .quiz-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .quiz-title-group {
+    text-align: center;
+    flex: 1;
+    min-width: 140px;
+  }
+
+  .quiz-title-group h2 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--header-dark);
+  }
+
+  .quiz-title-group p {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .quiz-score-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    margin-top: 8px;
+    margin-bottom: 8px;
+  }
+
+  .score-pills {
+    display: flex;
+    gap: 8px;
+  }
+
+  .pill-ok {
+    background: var(--ok-soft);
+    color: var(--ok);
+    padding: 3px 9px;
+    border-radius: 8px;
+  }
+
+  .pill-bad {
+    background: var(--bad-soft);
+    color: var(--bad);
+    padding: 3px 9px;
+    border-radius: 8px;
+  }
+
+  .pill-streak {
+    background: var(--warn-soft);
+    color: var(--warn);
+    padding: 3px 9px;
+    border-radius: 8px;
+  }
+
+  .question-card {
+    text-align: center;
+    padding: 28px 20px;
+  }
+
+  .q-badges {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+
+  .q-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #475569;
+  }
+
+  .q-badge.cat {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  .q-furigana {
+    font-size: 15px;
+    color: var(--primary);
+    font-weight: 600;
+    min-height: 22px;
+    margin-bottom: 6px;
+  }
+
+  .q-furigana.hidden-text {
+    visibility: hidden;
+  }
+
+  .q-main {
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--header-dark);
+    line-height: 1.3;
+    word-break: break-word;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 520px) {
+    .q-main { font-size: 24px; }
+  }
+
+  .q-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  @media (max-width: 560px) {
+    .options-grid { grid-template-columns: 1fr; }
+  }
+
+  .opt-btn {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: var(--shadow);
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .opt-letter {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: #f1f5f9;
+    color: #334155;
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .opt-text {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.35;
+  }
+
+  .opt-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .opt-btn.correct {
+    background: var(--ok-soft);
+    border-color: var(--ok);
+  }
+
+  .opt-btn.correct .opt-letter {
+    background: var(--ok);
+    color: #fff;
+  }
+
+  .opt-btn.wrong {
+    background: var(--bad-soft);
+    border-color: var(--bad);
+  }
+
+  .opt-btn.wrong .opt-letter {
+    background: var(--bad);
+    color: #fff;
+  }
+
+  .opt-btn.dimmed {
+    opacity: 0.5;
+  }
+
+  .feedback-box {
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .feedback-box.ok {
+    background: var(--ok-soft);
+    border-color: #86efac;
+  }
+
+  .feedback-box.bad {
+    background: var(--bad-soft);
+    border-color: #fca5a5;
+  }
+
+  .feedback-title {
+    font-weight: 800;
+    font-size: 15px;
+    margin-bottom: 2px;
+  }
+
+  .feedback-detail {
+    font-size: 13px;
+    color: #1e293b;
+  }
+
+  .shortcut-hint {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* Dictionary (Kamus) */
+  .dict-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .dict-search-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 10px;
+  }
+
+  @media (max-width: 640px) {
+    .dict-search-row { grid-template-columns: 1fr; }
+  }
+
+  .accordion {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .acc-header {
+    width: 100%;
+    padding: 13px 16px;
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: left;
+    border-bottom: 1px solid transparent;
+  }
+
+  .accordion.open .acc-header {
+    border-bottom-color: var(--border);
+  }
+
+  .acc-header:hover {
+    background: #f1f5f9;
+  }
+
+  .acc-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--header-dark);
+  }
+
+  .acc-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .acc-arrow {
+    font-size: 12px;
+    color: var(--text-muted);
+    transition: transform 0.2s ease;
+  }
+
+  .accordion.open .acc-arrow {
+    transform: rotate(180deg);
+  }
+
+  .acc-body {
+    display: none;
+  }
+
+  .accordion.open .acc-body {
+    display: block;
+  }
+
+  .word-row {
+    padding: 11px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .word-row:last-child {
+    border-bottom: none;
+  }
+
+  .word-row:hover {
+    background: #f8fafc;
+  }
+
+  .word-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .word-check {
+    margin-top: 4px;
+    width: 17px;
+    height: 17px;
+    accent-color: var(--ok);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .word-main {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .word-kanji-line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .word-kanji {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--header-dark);
+  }
+
+  .tag-hafal {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+
+  .tag-cat {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: #475569;
+  }
+
+  .word-reading {
+    font-size: 12px;
+    color: var(--primary);
+    font-weight: 600;
+    margin-top: 1px;
+  }
+
+  .word-meaning {
+    font-size: 13px;
+    color: #334155;
+    margin-top: 2px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 36px 20px;
+    color: var(--text-muted);
+  }
+
+  .empty-state h3 {
+    color: var(--text);
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+
+  /* Result Card */
+  .result-box {
+    max-width: 600px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 28px 20px;
+  }
+
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 20px 0;
+  }
+
+  .result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--header-dark);
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    z-index: 100;
+    display: none;
+  }
+
+  .toast.show {
+    display: block;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">漢</div>
+      <div>
+        <div class="brand-title">Kotoba Beton & Mortar</div>
+        <div class="brand-sub">コンクリート・モルタル製品製造</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Navigasi Utama">
+      <button type="button" class="tab-btn active" id="tab-quiz">Kuis</button>
+      <button type="button" class="tab-btn" id="tab-dict">Kamus</button>
+      <button type="button" class="tab-btn" id="tab-wrong">
+        Salah <span class="badge zero" id="wrong-badge">0</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ==================== TAB 1: HOME & QUIZ SETUP ==================== -->
+  <section id="view-home" class="view active stack">
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-label">Total Kotoba</div>
+        <div class="stat-val" id="stat-total">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Hafal</div>
+        <div class="stat-val" style="color: var(--ok);" id="stat-mastered">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Best Streak</div>
+        <div class="stat-val" style="color: var(--warn);" id="stat-best">0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <h2 style="font-size:15px;font-weight:700;">Pengaturan Kuis</h2>
+        <button type="button" class="btn btn-primary" id="btn-start-all">Mulai Semua Kategori (Acak)</button>
+      </div>
+      <div class="settings-grid">
+        <div class="field">
+          <label for="set-direction">Arah Soal</label>
+          <select id="set-direction">
+            <option value="jp-id">Jepang → Indonesia</option>
+            <option value="id-jp">Indonesia → Jepang</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="set-mode">Mode Jumlah Soal</label>
+          <select id="set-mode">
+            <option value="endless">Ulangi Terus (Endless Loop)</option>
+            <option value="10">10 Soal</option>
+            <option value="20">20 Soal</option>
+            <option value="all">Semua Soal (1 Putaran)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Tampilan Hiragana</label>
+          <label class="check-pill">
+            <span>Tampilkan Hiragana</span>
+            <input type="checkbox" id="set-furigana" checked>
+          </label>
+        </div>
+        <div class="field">
+          <label>Alur Otomatis</label>
+          <label class="check-pill">
+            <span>Auto-Next (Jika Benar)</span>
+            <input type="checkbox" id="set-autonext">
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h2 style="font-size:14px;font-weight:700;margin-bottom:10px;color:#334155;">Pilih Kategori (11 Kelompok)</h2>
+      <div class="cat-grid" id="home-cat-grid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 1B: ACTIVE QUIZ ==================== -->
+  <section id="view-quiz" class="view">
+    <div class="quiz-wrap stack">
+      <div class="card">
+        <div class="quiz-topbar">
+          <button type="button" class="btn btn-secondary" id="btn-quiz-back">← Kembali</button>
+          <div class="quiz-title-group">
+            <h2 id="quiz-cat-title">Kategori</h2>
+            <p id="quiz-mode-label">Mode Kuis</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-toggle" id="btn-quiz-furigana">あ Hiragana</button>
+        </div>
+        <div class="quiz-score-row">
+          <div class="score-pills">
+            <span class="pill-ok">✓ <span id="q-ok">0</span></span>
+            <span class="pill-bad">✕ <span id="q-bad">0</span></span>
+            <span class="pill-streak">🔥 <span id="q-streak">0</span></span>
+          </div>
+          <span id="q-progress-text" style="color:var(--text-muted);">Soal 1</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="q-progress-fill" style="width:0%;background:var(--primary);"></div>
+        </div>
+      </div>
+
+      <div class="card question-card">
+        <div class="q-badges">
+          <span class="q-badge cat" id="q-badge-cat">Kategori</span>
+          <span class="q-badge" id="q-badge-dir">JP → ID</span>
+        </div>
+        <div class="q-furigana" id="q-furigana"></div>
+        <div class="q-main" id="q-main-text"></div>
+        <div class="q-actions">
+          <button type="button" class="btn btn-secondary" id="btn-q-audio">🔊 Dengarkan (S)</button>
+          <button type="button" class="btn btn-secondary" id="btn-q-peek">👁 Cara Baca (H)</button>
+        </div>
+      </div>
+
+      <div class="options-grid" id="options-grid"></div>
+
+      <div class="feedback-box hidden" id="feedback-box">
+        <div>
+          <div class="feedback-title" id="feedback-title"></div>
+          <div class="feedback-detail" id="feedback-detail"></div>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-next">Lanjut →</button>
+      </div>
+
+      <p class="shortcut-hint">
+        Pintasan keyboard: 1-4 atau A-D jawab • Enter/Spasi lanjut • S suara • H hiragana
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 1C: QUIZ RESULTS ==================== -->
+  <section id="view-result" class="view">
+    <div class="card result-box">
+      <div style="font-size:42px;margin-bottom:8px;" id="res-emoji">🏆</div>
+      <h2 style="font-size:22px;font-weight:800;">Sesi Selesai!</h2>
+      <p style="font-size:13px;color:var(--text-muted);margin-top:4px;" id="res-subtitle">Kerja bagus!</p>
+
+      <div class="result-stats">
+        <div class="stat-box">
+          <div class="stat-label">Akurasi</div>
+          <div class="stat-val" style="color:var(--primary);" id="res-acc">0%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Benar</div>
+          <div class="stat-val" style="color:var(--ok);" id="res-ok">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Salah</div>
+          <div class="stat-val" style="color:var(--bad);" id="res-bad">0</div>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" class="btn btn-primary" id="btn-res-retry">Ulangi Kategori Ini</button>
+        <button type="button" class="btn btn-danger hidden" id="btn-res-wrong">Latih Soal Salah</button>
+        <button type="button" class="btn btn-secondary" id="btn-res-home">Menu Utama</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: DICTIONARY (KAMUS) ==================== -->
+  <section id="view-dict" class="view stack">
+    <div class="card stack" style="gap:12px;">
+      <div class="dict-toolbar">
+        <div>
+          <h2 style="font-size:17px;font-weight:800;">Kamus Kotoba (単語帳)</h2>
+          <p style="font-size:12px;color:var(--text-muted);">Centang kotak untuk menandai sudah hafal. Tersimpan otomatis.</p>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-toggle on" id="btn-dict-furigana">あ Hiragana</button>
+          <button type="button" class="btn btn-secondary" id="btn-dict-expand">Buka Semua</button>
+          <button type="button" class="btn btn-secondary" id="btn-dict-collapse">Tutup Semua</button>
+        </div>
+      </div>
+
+      <div class="dict-search-row">
+        <input type="text" id="dict-search" class="search-input" placeholder="Cari Kanji, Hiragana, atau Bahasa Indonesia...">
+        <select id="dict-cat-select" class="search-input"></select>
+      </div>
+
+      <div class="chips-scroll" id="dict-chips"></div>
+    </div>
+
+    <div class="stack" id="dict-list"></div>
+  </section>
+
+  <!-- ==================== TAB 3: WRONG ANSWERS REVIEW ==================== -->
+  <section id="view-wrong" class="view stack">
+    <div class="card">
+      <div class="dict-toolbar">
+        <div>
+          <h2 style="font-size:17px;font-weight:800;">Daftar Soal Salah</h2>
+          <p style="font-size:12px;color:var(--text-muted);" id="wrong-subtitle">Kotoba yang pernah salah dijawab saat kuis.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" id="btn-practice-wrong">Latih Semua Soal Salah</button>
+          <button type="button" class="btn btn-danger" id="btn-clear-wrong">Bersihkan Daftar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="wrong-list-card" style="padding:0;overflow:hidden;"></div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // 1. 11 CATEGORIES
+  var CATEGORIES = [
+    { id: '安全衛生', label: 'Keselamatan & K3' },
+    { id: '製品・原材料', label: 'Produk & Bahan Baku' },
+    { id: '配合・計量・混練', label: 'Komposisi, Penimbangan & Pencampuran' },
+    { id: '機械・設備・工具', label: 'Mesin, Peralatan & Alat' },
+    { id: '型枠・成形・仕上げ', label: 'Cetakan, Pencetakan & Finishing' },
+    { id: '養生・硬化・脱型', label: 'Curing, Pengerasan & Pelepasan Cetakan' },
+    { id: '測定・図面・品質', label: 'Pengukuran, Gambar & Kualitas' },
+    { id: '材料試験・品質管理', label: 'Uji Material & Kontrol Kualitas' },
+    { id: '保全・生産・運搬', label: 'Perawatan, Produksi & Pengangkutan' },
+    { id: '動詞・現場指示', label: 'Kata Kerja & Instruksi Lapangan' },
+    { id: '安全・作業指示文', label: 'Kalimat Instruksi Keselamatan & Kerja' }
+  ];
+
+  // 2. VOCABULARY DATA FROM PDF (11 Categories)
+  var RAW_VOCAB = [
+    // 1. 安全衛生
+    ['安全衛生', '安全', 'あんぜん', 'Keselamatan'],
+    ['安全衛生', '危険', 'きけん', 'Bahaya'],
+    ['安全衛生', '注意', 'ちゅうい', 'Perhatian / hati-hati'],
+    ['安全衛生', '禁止', 'きんし', 'Larangan'],
+    ['安全衛生', '安全衛生', 'あんぜんえいせい', 'Keselamatan dan kesehatan kerja (K3)'],
+    ['安全衛生', '安全教育', 'あんぜんきょういく', 'Pelatihan keselamatan kerja'],
+    ['安全衛生', '保護具', 'ほごぐ', 'Alat pelindung diri (APD)'],
+    ['安全衛生', '保護メガネ', 'ほごめがね', 'Kacamata pelindung'],
+    ['安全衛生', '安全靴', 'あんぜんぐつ', 'Sepatu keselamatan'],
+    ['安全衛生', '作業服', 'さぎょうふく', 'Pakaian kerja'],
+    ['安全衛生', '耳栓', 'みみせん', 'Penyumbat telinga'],
+    ['安全衛生', '防じんマスク', 'ぼうじんますく', 'Masker pelindung debu'],
+    ['安全衛生', '手袋', 'てぶくろ', 'Sarung tangan'],
+    ['安全衛生', '巻き込まれ', 'まきこまれ', 'Tersangkut bagian berputar'],
+    ['安全衛生', '挟まれ', 'はさまれ', 'Terjepit'],
+    ['安全衛生', '切り傷', 'きりきず', 'Luka sayat'],
+    ['安全衛生', 'やけど', 'やけど', 'Luka bakar'],
+    ['安全衛生', '感電', 'かんでん', 'Tersengat listrik'],
+    ['安全衛生', '転倒', 'てんとう', 'Terjatuh'],
+    ['安全衛生', '火災', 'かさい', 'Kebakaran'],
+    ['安全衛生', 'ヒヤリハット', 'ひやりはっと', 'Kejadian nyaris celaka'],
+    ['安全衛生', '非常停止ボタン', 'ひじょうていしぼたん', 'Tombol penghenti darurat'],
+    ['安全衛生', '立入禁止', 'たちいりきんし', 'Dilarang masuk'],
+    ['安全衛生', '電源遮断', 'でんげんしゃだん', 'Pemutusan sumber listrik'],
+    ['安全衛生', '応急処置', 'おうきゅうしょち', 'Pertolongan pertama'],
+    ['安全衛生', '消火器', 'しょうかき', 'Alat pemadam api ringan (APAR)'],
+    ['安全衛生', '指差呼称', 'ゆびさしこしょう', 'Menunjuk dan menyebutkan untuk memastikan'],
+    ['安全衛生', '耐アルカリ手袋', 'たいあるかりてぶくろ', 'Sarung tangan tahan alkali'],
+    ['安全衛生', '粉じん', 'ふんじん', 'Debu'],
+    ['安全衛生', '洗眼設備', 'せんがんせつび', 'Fasilitas pencuci mata'],
+    ['安全衛生', '換気', 'かんき', 'Ventilasi'],
+    ['安全衛生', '騒音', 'そうおん', 'Kebisingan'],
+    ['安全衛生', '玉掛け', 'たまかけ', 'Pemasangan sling untuk pengangkatan'],
+    ['安全衛生', '熱中症', 'ねっちゅうしょう', 'Gangguan akibat panas (heatstroke)'],
+
+    // 2. 製品・原材料
+    ['製品・原材料', 'コンクリート製品製造', 'こんくりーとせいひんせいぞう', 'Pembuatan produk beton'],
+    ['製品・原材料', 'モルタル', 'もるたる', 'Mortar / adukan semen'],
+    ['製品・原材料', 'セメント', 'せめんと', 'Semen'],
+    ['製品・原材料', '生コンクリート', 'なまこんくりーと', 'Beton segar (ready-mix)'],
+    ['製品・原材料', '原材料', 'げんざいりょう', 'Bahan baku'],
+    ['製品・原材料', '粉体', 'ふんたい', 'Bahan berbentuk bubuk'],
+    ['製品・原材料', '砂', 'すな', 'Pasir'],
+    ['製品・原材料', '細骨材', 'さいこつざい', 'Agregat halus'],
+    ['製品・原材料', '粗骨材', 'そこつざい', 'Agregat kasar'],
+    ['製品・原材料', '砂利', 'じゃり', 'Kerikil'],
+    ['製品・原材料', '砕石', 'さいせき', 'Batu pecah'],
+    ['製品・原材料', '練混ぜ水', 'ねりまぜみず', 'Air pencampur'],
+    ['製品・原材料', '回収水', 'かいしゅうすい', 'Air hasil pemulihan'],
+    ['製品・原材料', '早強セメント', 'そうきょうせめんと', 'Semen berkekuatan awal tinggi'],
+    ['製品・原材料', '混和剤', 'こんわざい', 'Admixture / bahan tambah kimia'],
+    ['製品・原材料', '減水剤', 'げんすいざい', 'Bahan pengurang air'],
+    ['製品・原材料', '硬化促進剤', 'こうかそくしんざい', 'Bahan pemercepat pengerasan'],
+    ['製品・原材料', '凝結遅延剤', 'ぎょうけつちえんざい', 'Bahan penghambat pengikatan'],
+    ['製品・原材料', '顔料', 'がんりょう', 'Pigmen / pewarna'],
+    ['製品・原材料', '補強繊維', 'ほきょうせんい', 'Serat penguat'],
+    ['製品・原材料', 'プレキャスト製品', 'ぷれきゃすとせいひん', 'Produk pracetak'],
+    ['製品・原材料', 'ブロック', 'ぶろっく', 'Blok'],
+    ['製品・原材料', '鉄筋', 'てっきん', 'Baja tulangan'],
+    ['製品・原材料', '埋込金具', 'うめこみかなぐ', 'Komponen logam tertanam'],
+
+    // 3. 配合・計量・混練
+    ['配合・計量・混練', '配合', 'はいごう', 'Komposisi campuran'],
+    ['配合・計量・混練', '配合表', 'はいごうひょう', 'Tabel komposisi campuran'],
+    ['配合・計量・混練', '配合比', 'はいごうひ', 'Perbandingan campuran'],
+    ['配合・計量・混練', '水セメント比', 'みずせめんとひ', 'Rasio air terhadap semen (w/c)'],
+    ['配合・計量・混練', '計量', 'けいりょう', 'Penimbangan / pengukuran'],
+    ['配合・計量・混練', '設定重量', 'せっていじゅうりょう', 'Berat yang ditetapkan'],
+    ['配合・計量・混練', '実重量', 'じつじゅうりょう', 'Berat aktual'],
+    ['配合・計量・混練', '風袋引き', 'ふうたいびき', 'Pengurangan berat wadah (tare)'],
+    ['配合・計量・混練', '計量誤差', 'けいりょうごさ', 'Kesalahan penimbangan'],
+    ['配合・計量・混練', '含水率', 'がんすいりつ', 'Kadar air'],
+    ['配合・計量・混練', '表面水率', 'ひょうめんすいりつ', 'Kadar air permukaan agregat'],
+    ['配合・計量・混練', '吸水率', 'きゅうすいりつ', 'Persentase penyerapan air'],
+    ['配合・計量・混練', '投入順序', 'とうにゅうじゅんじょ', 'Urutan memasukkan bahan'],
+    ['配合・計量・混練', '混練', 'こんれん', 'Pencampuran adukan'],
+    ['配合・計量・混練', '空練り', 'からねり', 'Pencampuran bahan kering'],
+    ['配合・計量・混練', '本練り', 'ほんねり', 'Pencampuran utama'],
+    ['配合・計量・混練', '練混ぜ時間', 'ねりまぜじかん', 'Waktu pencampuran'],
+    ['配合・計量・混練', '加水', 'かすい', 'Penambahan air'],
+    ['配合・計量・混練', '均一', 'きんいつ', 'Seragam / homogen'],
+    ['配合・計量・混練', '混ぜむら', 'まぜむら', 'Campuran tidak merata'],
+    ['配合・計量・混練', '材料分離', 'ざいりょうぶんり', 'Segregasi bahan'],
+    ['配合・計量・混練', 'ブリーディング', 'ぶりーでぃんぐ', 'Pemisahan air ke permukaan (bleeding)'],
+    ['配合・計量・混練', '可使時間', 'かしじかん', 'Waktu adukan masih dapat digunakan'],
+
+    // 4. 機械・設備・工具
+    ['機械・設備・工具', 'ミキサー', 'みきさー', 'Mesin pengaduk'],
+    ['機械・設備・工具', 'バッチャープラント', 'ばっちゃーぷらんと', 'Instalasi penakaran dan pencampuran'],
+    ['機械・設備・工具', 'セメントサイロ', 'せめんとさいろ', 'Silo semen'],
+    ['機械・設備・工具', '骨材ホッパー', 'こつざいほっぱー', 'Hopper agregat'],
+    ['機械・設備・工具', 'ベルトコンベヤ', 'べるとこんべや', 'Konveyor sabuk'],
+    ['機械・設備・工具', '投入口', 'とうにゅうぐち', 'Lubang pengisian'],
+    ['機械・設備・工具', '排出口', 'はいしゅつぐち', 'Lubang pengeluaran'],
+    ['機械・設備・工具', '攪拌羽根', 'かくはんばね', 'Bilah pengaduk'],
+    ['機械・設備・工具', '流量計', 'りゅうりょうけい', 'Pengukur laju aliran'],
+    ['機械・設備・工具', '集じん機', 'しゅうじんき', 'Alat pengumpul debu'],
+    ['機械・設備・工具', '振動ふるい', 'しんどうふるい', 'Ayakan getar'],
+    ['機械・設備・工具', 'バイブレーター', 'ばいぶれーたー', 'Alat penggetar'],
+    ['機械・設備・工具', 'コンプレッサー', 'こんぷれっさー', 'Kompresor'],
+    ['機械・設備・工具', '操作盤', 'そうさばん', 'Panel operasi'],
+    ['機械・設備・工具', '高圧洗浄機', 'こうあつせんじょうき', 'Mesin pencuci bertekanan tinggi'],
+    ['機械・設備・工具', '一輪車', 'いちりんしゃ', 'Gerobak dorong satu roda'],
+    ['機械・設備・工具', '金ごて', 'かなごて', 'Roskam baja'],
+    ['機械・設備・工具', '木ごて', 'きごて', 'Roskam kayu'],
+    ['機械・設備・工具', '六角レンチ', 'ろっかくれんち', 'Kunci L'],
+    ['機械・設備・工具', 'スパナ', 'すぱな', 'Kunci pas'],
+    ['機械・設備・工具', '治具', 'じぐ', 'Jig / alat bantu pemosisian'],
+
+    // 5. 型枠・成形・仕上げ
+    ['型枠・成形・仕上げ', '型枠', 'かたわく', 'Cetakan / bekisting'],
+    ['型枠・成形・仕上げ', '金型', 'かながた', 'Cetakan logam'],
+    ['型枠・成形・仕上げ', '型枠組立', 'かたわくくみたて', 'Perakitan cetakan'],
+    ['型枠・成形・仕上げ', '離型剤', 'りけいざい', 'Bahan pelepas cetakan'],
+    ['型枠・成形・仕上げ', '塗布', 'とふ', 'Pengolesan / aplikasi'],
+    ['型枠・成形・仕上げ', '締付け', 'しめつけ', 'Pengencangan'],
+    ['型枠・成形・仕上げ', '配筋', 'はいきん', 'Penataan tulangan'],
+    ['型枠・成形・仕上げ', 'かぶり厚さ', 'かぶりあつさ', 'Ketebalan selimut beton'],
+    ['型枠・成形・仕上げ', '打設', 'だせつ', 'Pengecoran'],
+    ['型枠・成形・仕上げ', '充填不足', 'じゅうてんぶそく', 'Pengisian tidak penuh'],
+    ['型枠・成形・仕上げ', '締固め', 'しめかため', 'Pemadatan'],
+    ['型枠・成形・仕上げ', '即時脱型', 'そくじだっけい', 'Pelepasan cetakan segera'],
+    ['型枠・成形・仕上げ', '空隙', 'くうげき', 'Rongga / pori'],
+    ['型枠・成形・仕上げ', '気泡', 'きほう', 'Gelembung udara'],
+    ['型枠・成形・仕上げ', '均し', 'ならし', 'Perataan'],
+    ['型枠・成形・仕上げ', '面取り', 'めんとり', 'Pembentukan sisi serong (chamfer)'],
+    ['型枠・成形・仕上げ', 'バリ取り', 'ばりとり', 'Penghilangan sirip / sisa cetakan'],
+    ['型枠・成形・仕上げ', '補修', 'ほしゅう', 'Perbaikan'],
+    ['型枠・成形・仕上げ', '研磨', 'けんま', 'Pemolesan / penghalusan'],
+    ['型枠・成形・仕上げ', '撥水処理', 'はっすいしょり', 'Perlakuan penolak air'],
+
+    // 6. 養生・硬化・脱型
+    ['養生・硬化・脱型', '養生', 'ようじょう', 'Perawatan pengerasan (curing)'],
+    ['養生・硬化・脱型', '初期養生', 'しょきようじょう', 'Perawatan pengerasan awal'],
+    ['養生・硬化・脱型', '湿潤養生', 'しつじゅんようじょう', 'Curing dalam kondisi lembap'],
+    ['養生・硬化・脱型', '蒸気養生', 'じょうきようじょう', 'Curing dengan uap'],
+    ['養生・硬化・脱型', '養生室', 'ようじょうしつ', 'Ruang curing'],
+    ['養生・硬化・脱型', '昇温', 'しょうおん', 'Penaikan suhu'],
+    ['養生・硬化・脱型', '降温', 'こうおん', 'Penurunan suhu'],
+    ['養生・硬化・脱型', '保温', 'ほおん', 'Menjaga suhu'],
+    ['養生・硬化・脱型', '保湿', 'ほしつ', 'Menjaga kelembapan'],
+    ['養生・硬化・脱型', '水和反応', 'すいわはんのう', 'Reaksi hidrasi semen'],
+    ['養生・硬化・脱型', '凝結', 'ぎょうけつ', 'Pengikatan (setting)'],
+    ['養生・硬化・脱型', '始発', 'しはつ', 'Awal pengikatan'],
+    ['養生・硬化・脱型', '硬化不足', 'こうかぶそく', 'Pengerasan tidak cukup'],
+    ['養生・硬化・脱型', '脱型', 'だっけい', 'Pelepasan dari cetakan'],
+    ['養生・硬化・脱型', '脱型強度', 'だっけいきょうど', 'Kekuatan saat pelepasan cetakan'],
+    ['養生・硬化・脱型', '乾燥収縮', 'かんそうしゅうしゅく', 'Penyusutan akibat pengeringan'],
+    ['養生・硬化・脱型', '材齢', 'ざいれい', 'Umur mortar / beton setelah pencampuran'],
+
+    // 7. 測定・図面・品質
+    ['測定・図面・品質', '図面', 'ずめん', 'Gambar teknik'],
+    ['測定・図面・品質', '断面図', 'だんめんず', 'Gambar potongan'],
+    ['測定・図面・品質', '寸法', 'すんぽう', 'Dimensi / ukuran'],
+    ['測定・図面・品質', '直径', 'ちょっけい', 'Diameter'],
+    ['測定・図面・品質', '半径', 'はんけい', 'Radius'],
+    ['測定・図面・品質', '公差', 'こうさ', 'Toleransi'],
+    ['測定・図面・品質', '平面度', 'へいめんど', 'Kerataan'],
+    ['測定・図面・品質', '直角度', 'ちょっかくど', 'Ketegaklurusan'],
+    ['測定・図面・品質', 'ノギス', 'のぎす', 'Jangka sorong'],
+    ['測定・図面・品質', 'マイクロメータ', 'まいくろめーた', 'Mikrometer'],
+    ['測定・図面・品質', '隙間ゲージ', 'すきまげーじ', 'Feeler gauge'],
+    ['測定・図面・品質', '校正', 'こうせい', 'Kalibrasi'],
+    ['測定・図面・品質', '外観検査', 'がいかんけんさ', 'Inspeksi visual'],
+    ['測定・図面・品質', '抜取検査', 'ぬきとりけんさ', 'Inspeksi sampel'],
+    ['測定・図面・品質', '全数検査', 'ぜんすうけんさ', 'Inspeksi seluruh produk'],
+    ['測定・図面・品質', '合格', 'ごうかく', 'Lulus / sesuai'],
+    ['測定・図面・品質', '不良品', 'ふりょうひん', 'Produk cacat'],
+    ['測定・図面・品質', '規格外', 'きかくがい', 'Di luar spesifikasi'],
+    ['測定・図面・品質', 'ばらつき', 'ばらつき', 'Variasi'],
+    ['測定・図面・品質', '打痕', 'だこん', 'Bekas benturan'],
+    ['測定・図面・品質', 'ひび割れ', 'ひびわれ', 'Retak'],
+    ['測定・図面・品質', 'ジャンカ', 'じゃんか', 'Rongga keropos (honeycomb)'],
+    ['測定・図面・品質', '剥離', 'はくり', 'Pengelupasan'],
+    ['測定・図面・品質', '白華', 'はっか', 'Endapan putih (efflorescence)'],
+    ['測定・図面・品質', '合否判定', 'ごうひはんてい', 'Penentuan lulus atau tidak'],
+
+    // 8. 材料試験・品質管理
+    ['材料試験・品質管理', '供試体', 'きょうしたい', 'Spesimen uji'],
+    ['材料試験・品質管理', '採取', 'さいしゅ', 'Pengambilan sampel'],
+    ['材料試験・品質管理', '圧縮強度', 'あっしゅくきょうど', 'Kuat tekan'],
+    ['材料試験・品質管理', '曲げ強度', 'まげきょうど', 'Kuat lentur'],
+    ['材料試験・品質管理', '引張強度', 'ひっぱりきょうど', 'Kuat tarik'],
+    ['材料試験・品質管理', '付着強度', 'ふちゃくきょうど', 'Kuat lekat'],
+    ['材料試験・品質管理', '破壊荷重', 'はかいかじゅう', 'Beban saat runtuh'],
+    ['材料試験・品質管理', 'フロー値', 'ふろーち', 'Nilai sebar mortar (flow)'],
+    ['材料試験・品質管理', 'スランプ試験', 'すらんぷしけん', 'Uji slump beton'],
+    ['材料試験・品質管理', '空気量', 'くうきりょう', 'Kadar udara'],
+    ['材料試験・品質管理', '透水性', 'とうすいせい', 'Permeabilitas air'],
+    ['材料試験・品質管理', '耐久性', 'たいきゅうせい', 'Durabilitas / ketahanan'],
+    ['材料試験・品質管理', '凍害', 'とうがい', 'Kerusakan akibat pembekuan'],
+    ['材料試験・品質管理', '塩害', 'えんがい', 'Kerusakan akibat klorida'],
+    ['材料試験・品質管理', '中性化', 'ちゅうせいか', 'Karbonasi beton / mortar'],
+    ['材料試験・品質管理', '管理限界', 'かんりげんかい', 'Batas kendali'],
+    ['材料試験・品質管理', 'トレーサビリティ', 'とれーさびりてい', 'Ketertelusuran'],
+
+    // 9. 保全・生産・運搬
+    ['保全・生産・運搬', '始業点検', 'しぎょうてんけん', 'Pemeriksaan sebelum mulai kerja'],
+    ['保全・生産・運搬', '定期点検', 'ていきてんけん', 'Pemeriksaan berkala'],
+    ['保全・生産・運搬', '給油', 'きゅうゆ', 'Pemberian minyak pelumas'],
+    ['保全・生産・運搬', '異音', 'いおん', 'Suara tidak normal'],
+    ['保全・生産・運搬', '過熱', 'かねつ', 'Panas berlebihan'],
+    ['保全・生産・運搬', '故障', 'こしょう', 'Kerusakan mesin'],
+    ['保全・生産・運搬', '作業標準書', 'さぎょうひょうじゅんしょ', 'Standar prosedur kerja'],
+    ['保全・生産・運搬', '在庫', 'ざいこ', 'Persediaan'],
+    ['保全・生産・運搬', '作業日報', 'さぎょうにっぽう', 'Laporan kerja harian'],
+    ['保全・生産・運搬', '梱包', 'こんぽう', 'Pengemasan'],
+    ['保全・生産・運搬', '先入れ先出し', 'さきいれさきだし', 'Masuk pertama keluar pertama (FIFO)'],
+    ['保全・生産・運搬', '異常停止', 'いじょうていし', 'Berhenti karena gangguan'],
+    ['保全・生産・運搬', '汚泥', 'おでい', 'Lumpur limbah'],
+    ['保全・生産・運搬', '残コン', 'ざんこん', 'Sisa beton segar'],
+    ['保全・生産・運搬', '分別', 'ぶんべつ', 'Pemilahan'],
+    ['保全・生産・運搬', '荷崩れ', 'にくずれ', 'Tumpukan muatan roboh'],
+    ['保全・生産・運搬', 'フォークリフト', 'ふぉーくりふと', 'Forklift'],
+    ['保全・生産・運搬', '結束バンド', 'けっそくばんど', 'Tali pengikat'],
+    ['保全・生産・運搬', '出荷', 'しゅっか', 'Pengiriman produk'],
+
+    // 10. 動詞・現場指示
+    ['動詞・現場指示', '測る', 'はかる', 'Mengukur'],
+    ['動詞・現場指示', '止める', 'とめる', 'Menghentikan'],
+    ['動詞・現場指示', '締める', 'しめる', 'Mengencangkan'],
+    ['動詞・現場指示', '緩める', 'ゆるめる', 'Mengendurkan'],
+    ['動詞・現場指示', '取り付ける', 'とりつける', 'Memasang'],
+    ['動詞・現場指示', '取り外す', 'とりはずす', 'Melepas'],
+    ['動詞・現場指示', '確認する', 'かくにんする', 'Memastikan'],
+    ['動詞・現場指示', '調整する', 'ちょうせいする', 'Menyetel'],
+    ['動詞・現場指示', '記録する', 'きろくする', 'Mencatat'],
+    ['動詞・現場指示', '片付ける', 'かたづける', 'Merapikan'],
+    ['動詞・現場指示', '運ぶ', 'はこぶ', 'Mengangkut'],
+    ['動詞・現場指示', '手前', 'てまえ', 'Sisi dekat'],
+    ['動詞・現場指示', '奥', 'おく', 'Sisi dalam / jauh'],
+    ['動詞・現場指示', '水平', 'すいへい', 'Horizontal'],
+    ['動詞・現場指示', '垂直', 'すいちょく', 'Vertikal'],
+    ['動詞・現場指示', '以上', 'いじょう', 'Minimal / sekurang-kurangnya'],
+    ['動詞・現場指示', '未満', 'みまん', 'Kurang dari'],
+    ['動詞・現場指示', '投入する', 'とうにゅうする', 'Memasukkan bahan'],
+    ['動詞・現場指示', '締め固める', 'しめかためる', 'Memadatkan'],
+    ['動詞・現場指示', '均す', 'ならす', 'Meratakan'],
+    ['動詞・現場指示', '塗る', 'ぬる', 'Mengoleskan'],
+    ['動詞・現場指示', '湿っている', 'しめっている', 'Lembap'],
+    ['動詞・現場指示', '粘る', 'ねばる', 'Lengket / kental'],
+    ['動詞・現場指示', 'こぼれる', 'こぼれる', 'Tumpah'],
+
+    // 11. 安全・作業指示文
+    ['安全・作業指示文', 'すぐに止めてください', 'すぐにとめてください', 'Segera hentikan.'],
+    ['安全・作業指示文', '保護メガネを着用してください', 'ほごめがねをちゃくようしてください', 'Kenakan kacamata pelindung.'],
+    ['安全・作業指示文', '安全カバーを閉めてください', 'あんぜんかばーをしめてください', 'Tutup pelindung mesin.'],
+    ['安全・作業指示文', '安全装置を無効にしないでください', 'あんぜんそうちをむこうにしないでください', 'Jangan menonaktifkan perangkat pengaman.'],
+    ['安全・作業指示文', '異常があれば作業を中止してください', 'いじょうがあればさぎょうをちゅうししてください', 'Hentikan pekerjaan jika ada kondisi abnormal.'],
+    ['安全・作業指示文', '責任者に報告してください', 'せきにんしゃにほうこくしてください', 'Laporkan kepada penanggung jawab.'],
+    ['安全・作業指示文', '寸法が公差外です', 'すんぽうがこうさがいです', 'Dimensinya di luar toleransi.'],
+    ['安全・作業指示文', 'ミキサーの中に手を入れないでください', 'みきさーのなかにてをいれないでください', 'Jangan memasukkan tangan ke dalam mixer.'],
+    ['安全・作業指示文', '清掃前に電源を遮断してください', 'せいそうまえにでんげんをしゃだんしてください', 'Putuskan sumber daya sebelum membersihkan.'],
+    ['安全・作業指示文', '吊り荷の下に入らないでください', 'つりにのしたにはいらないでください', 'Jangan berada di bawah beban yang tergantung.'],
+    ['安全・作業指示文', '配合表を確認してください', 'はいごうひょうをかくにんしてください', 'Periksa tabel komposisi campuran.'],
+    ['安全・作業指示文', '勝手に水を足さないでください', 'かってにみずをたさないでください', 'Jangan menambah air tanpa izin.'],
+    ['安全・作業指示文', '許可なく脱型しないでください', 'きょかなくだっけいしないでください', 'Jangan melepaskan cetakan tanpa izin.'],
+    ['安全・作業指示文', '製品にひび割れがあります', 'せいひんにひびわれがあります', 'Ada retakan pada produk.'],
+    ['安全・作業指示文', '作業場所を清掃してください', 'さぎょうばしょをせいそうしてください', 'Bersihkan tempat kerja.']
+  ];
+
+  var VOCAB = RAW_VOCAB.map(function(row, idx) {
+    return { id: idx + 1, category: row[0], kanji: row[1], reading: row[2], meaning: row[3] };
+  });
+
+  // 3. STATE & SAFE LOCALSTORAGE
+  var STORE_KEY = 'kotoba_beton_v2';
+  var state = {
+    mastered: [],
+    wrong: [],
+    bestStreak: 0,
+    settings: { direction: 'jp-id', mode: 'endless', furigana: true, autoNext: false }
+  };
+
+  var quiz = {
+    category: 'ALL',
+    pool: [],
+    queue: [],
+    index: 0,
+    current: null,
+    options: [],
+    answered: false,
+    peeked: false,
+    ok: 0,
+    bad: 0,
+    streak: 0,
+    autoTimer: null
+  };
+
+  var dictState = {
+    furigana: true,
+    category: 'ALL',
+    openCats: {}
+  };
+  CATEGORIES.forEach(function(c) { dictState.openCats[c.id] = true; });
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          if (Array.isArray(parsed.mastered)) state.mastered = parsed.mastered;
+          if (Array.isArray(parsed.wrong)) state.wrong = parsed.wrong;
+          if (typeof parsed.bestStreak === 'number') state.bestStreak = parsed.bestStreak;
+          if (parsed.settings && typeof parsed.settings === 'object') {
+            state.settings.direction = parsed.settings.direction || 'jp-id';
+            state.settings.mode = parsed.settings.mode || 'endless';
+            state.settings.furigana = parsed.settings.furigana !== false;
+            state.settings.autoNext = !!parsed.settings.autoNext;
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2200);
+  }
+
+  function speak(text) {
+    try {
+      if (!('speechSynthesis' in window)) {
+        showToast('Browser tidak mendukung suara (Speech API).');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ja-JP';
+      u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      showToast('Gagal memutar suara.');
+    }
+  }
+
+  // 4. NAVIGATION
+  function showView(viewId) {
+    clearTimeout(quiz.autoTimer);
+    var views = document.querySelectorAll('.view');
+    for (var i = 0; i < views.length; i++) views[i].classList.remove('active');
+    document.getElementById(viewId).classList.add('active');
+
+    document.getElementById('tab-quiz').classList.toggle('active', viewId === 'view-home' || viewId === 'view-quiz' || viewId === 'view-result');
+    document.getElementById('tab-dict').classList.toggle('active', viewId === 'view-dict');
+    document.getElementById('tab-wrong').classList.toggle('active', viewId === 'view-wrong');
+
+    updateWrongBadge();
+    if (viewId === 'view-home') renderHome();
+    if (viewId === 'view-dict') renderDict();
+    if (viewId === 'view-wrong') renderWrongList();
+    window.scrollTo(0, 0);
+  }
+
+  function updateWrongBadge() {
+    var b = document.getElementById('wrong-badge');
+    b.textContent = state.wrong.length;
+    b.classList.toggle('zero', state.wrong.length === 0);
+  }
+
+  // 5. HOME RENDER
+  function renderHome() {
+    document.getElementById('stat-total').textContent = VOCAB.length;
+    document.getElementById('stat-mastered').textContent = state.mastered.length;
+    document.getElementById('stat-best').textContent = state.bestStreak;
+
+    document.getElementById('set-direction').value = state.settings.direction;
+    document.getElementById('set-mode').value = state.settings.mode;
+    document.getElementById('set-furigana').checked = state.settings.furigana;
+    document.getElementById('set-autonext').checked = state.settings.autoNext;
+
+    var grid = document.getElementById('home-cat-grid');
+    grid.innerHTML = '';
+    CATEGORIES.forEach(function(cat) {
+      var words = VOCAB.filter(function(w) { return w.category === cat.id; });
+      var done = words.filter(function(w) { return state.mastered.indexOf(w.id) !== -1; }).length;
+      var pct = words.length ? Math.round((done / words.length) * 100) : 0;
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cat-card';
+      btn.innerHTML =
+        '<div class="cat-card-top">' +
+          '<span class="cat-jp">' + escapeHtml(cat.id) + '</span>' +
+          '<span class="cat-pill-count">' + words.length + ' kata</span>' +
+        '</div>' +
+        '<div class="cat-id">' + escapeHtml(cat.label) + '</div>' +
+        '<div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+        '<div class="progress-meta"><span>Hafal: ' + done + '/' + words.length + '</span><span>' + pct + '%</span></div>';
+      btn.addEventListener('click', function() { startQuiz(cat.id); });
+      grid.appendChild(btn);
+    });
+  }
+
+  // 6. QUIZ ENGINE
+  function startQuiz(catId) {
+    var pool = [];
+    if (catId === 'ALL') {
+      pool = VOCAB.slice();
+    } else if (catId === 'WRONG') {
+      pool = VOCAB.filter(function(w) { return state.wrong.indexOf(w.id) !== -1; });
+      if (pool.length === 0) {
+        showToast('Tidak ada soal salah saat ini!');
+        return;
+      }
+    } else {
+      pool = VOCAB.filter(function(w) { return w.category === catId; });
+    }
+
+    var queue = shuffle(pool);
+    var mode = state.settings.mode;
+    if (mode === '10' && queue.length > 10) queue = queue.slice(0, 10);
+    if (mode === '20' && queue.length > 20) queue = queue.slice(0, 20);
+
+    quiz = {
+      category: catId,
+      pool: pool,
+      queue: queue,
+      index: 0,
+      current: null,
+      options: [],
+      answered: false,
+      peeked: false,
+      ok: 0,
+      bad: 0,
+      streak: 0,
+      autoTimer: null
+    };
+
+    var title = catId === 'ALL' ? 'Semua Kategori (Acak)' : (catId === 'WRONG' ? 'Review Soal Salah' : catId);
+    document.getElementById('quiz-cat-title').textContent = title;
+    var modeText = mode === 'endless' ? 'Mode Endless Loop' : (mode === 'all' ? 'Semua Soal (' + pool.length + ')' : mode + ' Soal');
+    document.getElementById('quiz-mode-label').textContent = modeText;
+
+    syncQuizFuriganaBtn();
+    showView('view-quiz');
+    renderQuestion();
+  }
+
+  function syncQuizFuriganaBtn() {
+    var btn = document.getElementById('btn-quiz-furigana');
+    btn.classList.toggle('on', state.settings.furigana);
+  }
+
+  function applyQuizFurigana() {
+    var furiEl = document.getElementById('q-furigana');
+    if (!quiz.current) return;
+    if (state.settings.direction !== 'jp-id') {
+      furiEl.textContent = '';
+      furiEl.classList.add('hidden-text');
+      return;
+    }
+    furiEl.textContent = quiz.current.reading;
+    if (state.settings.furigana || quiz.peeked || quiz.answered) {
+      furiEl.classList.remove('hidden-text');
+    } else {
+      furiEl.classList.add('hidden-text');
+    }
+  }
+
+  function makeOptions(target) {
+    var sameCat = shuffle(VOCAB.filter(function(w) { return w.category === target.category && w.id !== target.id; }));
+    var otherCat = shuffle(VOCAB.filter(function(w) { return w.category !== target.category && w.id !== target.id; }));
+    var all = sameCat.concat(otherCat);
+    var used = {};
+    var dir = state.settings.direction;
+    used[dir === 'jp-id' ? target.meaning : target.kanji] = true;
+    var picks = [target];
+    for (var i = 0; i < all.length && picks.length < 4; i++) {
+      var key = dir === 'jp-id' ? all[i].meaning : all[i].kanji;
+      if (!used[key]) {
+        used[key] = true;
+        picks.push(all[i]);
+      }
+    }
+    return shuffle(picks);
+  }
+
+  function renderQuestion() {
+    clearTimeout(quiz.autoTimer);
+    var isEndless = state.settings.mode === 'endless';
+    if (isEndless && quiz.index >= quiz.queue.length) {
+      quiz.queue = shuffle(quiz.pool);
+      quiz.index = 0;
+      showToast('Putaran selesai! Mengacak ulang...');
+    } else if (!isEndless && quiz.index >= quiz.queue.length) {
+      showResult();
+      return;
+    }
+
+    var w = quiz.queue[quiz.index];
+    quiz.current = w;
+    quiz.answered = false;
+    quiz.peeked = false;
+    quiz.options = makeOptions(w);
+
+    document.getElementById('q-ok').textContent = quiz.ok;
+    document.getElementById('q-bad').textContent = quiz.bad;
+    document.getElementById('q-streak').textContent = quiz.streak;
+
+    if (isEndless) {
+      document.getElementById('q-progress-text').textContent = 'Dijawab: ' + (quiz.ok + quiz.bad) + ' (Loop)';
+      document.getElementById('q-progress-fill').style.width = (((quiz.index + 1) / quiz.queue.length) * 100) + '%';
+    } else {
+      document.getElementById('q-progress-text').textContent = 'Soal ' + (quiz.index + 1) + ' / ' + quiz.queue.length;
+      document.getElementById('q-progress-fill').style.width = ((quiz.index / quiz.queue.length) * 100) + '%';
+    }
+
+    var isJP = state.settings.direction === 'jp-id';
+    document.getElementById('q-badge-cat').textContent = w.category;
+    document.getElementById('q-badge-dir').textContent = isJP ? 'JP → ID' : 'ID → JP';
+    document.getElementById('q-main-text').textContent = isJP ? w.kanji : w.meaning;
+    document.getElementById('btn-q-peek').classList.toggle('hidden', !isJP);
+    applyQuizFurigana();
+
+    var grid = document.getElementById('options-grid');
+    grid.innerHTML = '';
+    var letters = ['A', 'B', 'C', 'D'];
+    quiz.options.forEach(function(opt, idx) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt-btn';
+      btn.setAttribute('data-idx', String(idx));
+      var primary = isJP ? opt.meaning : opt.kanji;
+      var sub = (!isJP && state.settings.furigana) ? '<div class="opt-sub">' + escapeHtml(opt.reading) + '</div>' : '';
+      btn.innerHTML =
+        '<span class="opt-letter">' + letters[idx] + '</span>' +
+        '<div><div class="opt-text">' + escapeHtml(primary) + '</div>' + sub + '</div>';
+      btn.addEventListener('click', function() { answerOption(idx); });
+      grid.appendChild(btn);
+    });
+
+    document.getElementById('feedback-box').classList.add('hidden');
+  }
+
+  function answerOption(idx) {
+    if (quiz.answered) return;
+    quiz.answered = true;
+    var chosen = quiz.options[idx];
+    var target = quiz.current;
+    var correct = chosen.id === target.id;
+    applyQuizFurigana();
+
+    var buttons = document.getElementById('options-grid').querySelectorAll('.opt-btn');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].disabled = true;
+      var opt = quiz.options[i];
+      if (opt.id === target.id) {
+        buttons[i].classList.add('correct');
+        buttons[i].querySelector('.opt-letter').textContent = '✓';
+      } else if (i === idx && !correct) {
+        buttons[i].classList.add('wrong');
+        buttons[i].querySelector('.opt-letter').textContent = '✕';
+      } else {
+        buttons[i].classList.add('dimmed');
+      }
+    }
+
+    var fb = document.getElementById('feedback-box');
+    var fbTitle = document.getElementById('feedback-title');
+    var fbDetail = document.getElementById('feedback-detail');
+    fb.classList.remove('hidden', 'ok', 'bad');
+
+    if (correct) {
+      quiz.ok++;
+      quiz.streak++;
+      if (quiz.streak > state.bestStreak) state.bestStreak = quiz.streak;
+      if (state.mastered.indexOf(target.id) === -1) state.mastered.push(target.id);
+      if (quiz.category === 'WRONG') {
+        state.wrong = state.wrong.filter(function(id) { return id !== target.id; });
+      }
+      fb.classList.add('ok');
+      fbTitle.style.color = 'var(--ok)';
+      fbTitle.textContent = 'Benar! Mantap!';
+    } else {
+      quiz.bad++;
+      quiz.streak = 0;
+      if (state.wrong.indexOf(target.id) === -1) state.wrong.push(target.id);
+      fb.classList.add('bad');
+      fbTitle.style.color = 'var(--bad)';
+      fbTitle.textContent = 'Kurang tepat!';
+    }
+
+    fbDetail.innerHTML = '<strong>' + escapeHtml(target.kanji) + '</strong> (' + escapeHtml(target.reading) + ') = ' + escapeHtml(target.meaning);
+    document.getElementById('q-ok').textContent = quiz.ok;
+    document.getElementById('q-bad').textContent = quiz.bad;
+    document.getElementById('q-streak').textContent = quiz.streak;
+    updateWrongBadge();
+    saveState();
+
+    if (correct && state.settings.autoNext) {
+      quiz.autoTimer = setTimeout(function() {
+        quiz.index++;
+        renderQuestion();
+      }, 900);
+    }
+  }
+
+  function showResult() {
+    var total = quiz.ok + quiz.bad;
+    var acc = total ? Math.round((quiz.ok / total) * 100) : 0;
+    document.getElementById('res-acc').textContent = acc + '%';
+    document.getElementById('res-ok').textContent = quiz.ok;
+    document.getElementById('res-bad').textContent = quiz.bad;
+    document.getElementById('res-emoji').textContent = acc >= 80 ? '🏆' : (acc >= 50 ? '👍' : '📖');
+    document.getElementById('res-subtitle').textContent = acc >= 80 ? 'Luar biasa! Pertahankan.' : 'Terus ulangi agar makin hafal!';
+    document.getElementById('btn-res-wrong').classList.toggle('hidden', state.wrong.length === 0);
+    showView('view-result');
+  }
+
+  // 7. DICTIONARY (KAMUS)
+  function initDictFilters() {
+    var sel = document.getElementById('dict-cat-select');
+    sel.innerHTML = '<option value="ALL">Semua Kategori (11)</option>';
+    CATEGORIES.forEach(function(c) {
+      var opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = c.id + ' — ' + c.label;
+      sel.appendChild(opt);
+    });
+
+    var chips = document.getElementById('dict-chips');
+    chips.innerHTML = '';
+    var allBtn = document.createElement('button');
+    allBtn.type = 'button';
+    allBtn.className = 'chip active';
+    allBtn.setAttribute('data-cat', 'ALL');
+    allBtn.textContent = 'Semua';
+    allBtn.addEventListener('click', function() { setDictCategory('ALL'); });
+    chips.appendChild(allBtn);
+
+    CATEGORIES.forEach(function(c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.setAttribute('data-cat', c.id);
+      b.textContent = c.id;
+      b.addEventListener('click', function() { setDictCategory(c.id); });
+      chips.appendChild(b);
+    });
+  }
+
+  function setDictCategory(catId) {
+    dictState.category = catId;
+    document.getElementById('dict-cat-select').value = catId;
+    var chips = document.getElementById('dict-chips').querySelectorAll('.chip');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle('active', chips[i].getAttribute('data-cat') === catId);
+    }
+    renderDict();
+  }
+
+  function renderDict() {
+    var q = (document.getElementById('dict-search').value || '').trim().toLowerCase();
+    var container = document.getElementById('dict-list');
+    container.innerHTML = '';
+
+    var cats = dictState.category === 'ALL'
+      ? CATEGORIES
+      : CATEGORIES.filter(function(c) { return c.id === dictState.category; });
+
+    var totalShown = 0;
+
+    cats.forEach(function(cat) {
+      var words = VOCAB.filter(function(w) {
+        if (w.category !== cat.id) return false;
+        if (!q) return true;
+        return w.kanji.toLowerCase().indexOf(q) !== -1 ||
+               w.reading.toLowerCase().indexOf(q) !== -1 ||
+               w.meaning.toLowerCase().indexOf(q) !== -1;
+      });
+      if (words.length === 0) return;
+      totalShown += words.length;
+
+      var acc = document.createElement('div');
+      var isOpen = q ? true : !!dictState.openCats[cat.id];
+      acc.className = 'accordion' + (isOpen ? ' open' : '');
+
+      var header = document.createElement('button');
+      header.type = 'button';
+      header.className = 'acc-header';
+      header.innerHTML =
+        '<div><div class="acc-title">' + escapeHtml(cat.id) + '</div><div class="acc-sub">' + escapeHtml(cat.label) + '</div></div>' +
+        '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">' +
+          '<span class="cat-pill-count">' + words.length + ' kata</span>' +
+          '<span class="acc-arrow">▼</span>' +
+        '</div>';
+      header.addEventListener('click', function() {
+        dictState.openCats[cat.id] = !dictState.openCats[cat.id];
+        acc.classList.toggle('open', dictState.openCats[cat.id]);
+      });
+
+      var body = document.createElement('div');
+      body.className = 'acc-body';
+
+      words.forEach(function(w) {
+        var isHafal = state.mastered.indexOf(w.id) !== -1;
+        var row = document.createElement('div');
+        row.className = 'word-row';
+
+        var left = document.createElement('div');
+        left.className = 'word-left';
+
+        var cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.className = 'word-check';
+        cb.checked = isHafal;
+        cb.title = 'Tandai sudah hafal';
+        cb.addEventListener('change', function() {
+          if (cb.checked) {
+            if (state.mastered.indexOf(w.id) === -1) state.mastered.push(w.id);
+          } else {
+            state.mastered = state.mastered.filter(function(id) { return id !== w.id; });
+          }
+          saveState();
+          tag.style.display = cb.checked ? 'inline-block' : 'none';
+        });
+
+        var main = document.createElement('div');
+        main.className = 'word-main';
+
+        var kLine = document.createElement('div');
+        kLine.className = 'word-kanji-line';
+        var kSpan = document.createElement('span');
+        kSpan.className = 'word-kanji';
+        kSpan.textContent = w.kanji;
+        var tag = document.createElement('span');
+        tag.className = 'tag-hafal';
+        tag.textContent = 'Hafal';
+        tag.style.display = isHafal ? 'inline-block' : 'none';
+        kLine.appendChild(kSpan);
+        kLine.appendChild(tag);
+        main.appendChild(kLine);
+
+        if (dictState.furigana) {
+          var rDiv = document.createElement('div');
+          rDiv.className = 'word-reading';
+          rDiv.textContent = w.reading;
+          main.appendChild(rDiv);
+        }
+
+        var mDiv = document.createElement('div');
+        mDiv.className = 'word-meaning';
+        mDiv.textContent = w.meaning;
+        main.appendChild(mDiv);
+
+        left.appendChild(cb);
+        left.appendChild(main);
+
+        var aBtn = document.createElement('button');
+        aBtn.type = 'button';
+        aBtn.className = 'btn-audio';
+        aBtn.title = 'Dengarkan pelafalan';
+        aBtn.textContent = '🔊';
+        aBtn.addEventListener('click', function() { speak(w.kanji); });
+
+        row.appendChild(left);
+        row.appendChild(aBtn);
+        body.appendChild(row);
+      });
+
+      acc.appendChild(header);
+      acc.appendChild(body);
+      container.appendChild(acc);
+    });
+
+    if (totalShown === 0) {
+      container.innerHTML = '<div class="card empty-state"><h3>Kotoba tidak ditemukan</h3><p>Coba kata kunci lain atau pilih Semua Kategori.</p></div>';
+    }
+  }
+
+  // 8. WRONG ANSWERS LIST
+  function renderWrongList() {
+    var listCard = document.getElementById('wrong-list-card');
+    var words = VOCAB.filter(function(w) { return state.wrong.indexOf(w.id) !== -1; });
+    document.getElementById('btn-practice-wrong').disabled = words.length === 0;
+    document.getElementById('btn-clear-wrong').disabled = words.length === 0;
+    document.getElementById('wrong-subtitle').textContent = words.length
+      ? 'Ada ' + words.length + ' kotoba yang perlu diulang.'
+      : 'Belum ada soal salah. Kerja bagus!';
+
+    listCard.innerHTML = '';
+    if (words.length === 0) {
+      listCard.innerHTML = '<div class="empty-state"><h3>Daftar kosong</h3><p>Kerjakan kuis untuk melacak kotoba yang masih sulit.</p></div>';
+      return;
+    }
+
+    words.forEach(function(w) {
+      var row = document.createElement('div');
+      row.className = 'word-row';
+      row.innerHTML =
+        '<div class="word-main">' +
+          '<div class="word-kanji-line">' +
+            '<span class="word-kanji">' + escapeHtml(w.kanji) + '</span>' +
+            '<span class="tag-cat">' + escapeHtml(w.category) + '</span>' +
+          '</div>' +
+          '<div class="word-reading">' + escapeHtml(w.reading) + '</div>' +
+          '<div class="word-meaning">' + escapeHtml(w.meaning) + '</div>' +
+        '</div>';
+      var aBtn = document.createElement('button');
+      aBtn.type = 'button';
+      aBtn.className = 'btn-audio';
+      aBtn.textContent = '🔊';
+      aBtn.addEventListener('click', function() { speak(w.kanji); });
+      row.appendChild(aBtn);
+      listCard.appendChild(row);
+    });
+  }
+
+  // 9. EVENT BINDINGS
+  document.getElementById('tab-quiz').addEventListener('click', function() { showView('view-home'); });
+  document.getElementById('tab-dict').addEventListener('click', function() { showView('view-dict'); });
+  document.getElementById('tab-wrong').addEventListener('click', function() { showView('view-wrong'); });
+
+  document.getElementById('set-direction').addEventListener('change', function(e) { state.settings.direction = e.target.value; saveState(); });
+  document.getElementById('set-mode').addEventListener('change', function(e) { state.settings.mode = e.target.value; saveState(); });
+  document.getElementById('set-furigana').addEventListener('change', function(e) { state.settings.furigana = e.target.checked; saveState(); });
+  document.getElementById('set-autonext').addEventListener('change', function(e) { state.settings.autoNext = e.target.checked; saveState(); });
+
+  document.getElementById('btn-start-all').addEventListener('click', function() { startQuiz('ALL'); });
+  document.getElementById('btn-quiz-back').addEventListener('click', function() { showView('view-home'); });
+  document.getElementById('btn-quiz-furigana').addEventListener('click', function() {
+    state.settings.furigana = !state.settings.furigana;
+    saveState();
+    syncQuizFuriganaBtn();
+    applyQuizFurigana();
+  });
+  document.getElementById('btn-q-audio').addEventListener('click', function() { if (quiz.current) speak(quiz.current.kanji); });
+  document.getElementById('btn-q-peek').addEventListener('click', function() { quiz.peeked = true; applyQuizFurigana(); });
+  document.getElementById('btn-next').addEventListener('click', function() {
+    clearTimeout(quiz.autoTimer);
+    quiz.index++;
+    renderQuestion();
+  });
+
+  document.getElementById('btn-res-retry').addEventListener('click', function() { startQuiz(quiz.category); });
+  document.getElementById('btn-res-wrong').addEventListener('click', function() { startQuiz('WRONG'); });
+  document.getElementById('btn-res-home').addEventListener('click', function() { showView('view-home'); });
+
+  document.getElementById('dict-search').addEventListener('input', renderDict);
+  document.getElementById('dict-cat-select').addEventListener('change', function(e) { setDictCategory(e.target.value); });
+  document.getElementById('btn-dict-furigana').addEventListener('click', function(e) {
+    dictState.furigana = !dictState.furigana;
+    e.currentTarget.classList.toggle('on', dictState.furigana);
+    renderDict();
+  });
+  document.getElementById('btn-dict-expand').addEventListener('click', function() {
+    CATEGORIES.forEach(function(c) { dictState.openCats[c.id] = true; });
+    renderDict();
+  });
+  document.getElementById('btn-dict-collapse').addEventListener('click', function() {
+    CATEGORIES.forEach(function(c) { dictState.openCats[c.id] = false; });
+    renderDict();
+  });
+
+  document.getElementById('btn-practice-wrong').addEventListener('click', function() { startQuiz('WRONG'); });
+  document.getElementById('btn-clear-wrong').addEventListener('click', function() {
+    state.wrong = [];
+    saveState();
+    updateWrongBadge();
+    renderWrongList();
+    showToast('Daftar soal salah dibersihkan.');
+  });
+
+  // Keyboard shortcuts during active quiz
+  document.addEventListener('keydown', function(e) {
+    if (!document.getElementById('view-quiz').classList.contains('active')) return;
+    var k = e.key.toLowerCase();
+    if (!quiz.answered) {
+      if (k === '1' || k === 'a') answerOption(0);
+      else if (k === '2' || k === 'b') answerOption(1);
+      else if (k === '3' || k === 'c') answerOption(2);
+      else if (k === '4' || k === 'd') answerOption(3);
+    } else if (k === 'enter' || k === ' ') {
+      e.preventDefault();
+      clearTimeout(quiz.autoTimer);
+      quiz.index++;
+      renderQuestion();
+    }
+    if (k === 's' && quiz.current) speak(quiz.current.kanji);
+    if (k === 'h') {
+      state.settings.furigana = !state.settings.furigana;
+      saveState();
+      syncQuizFuriganaBtn();
+      applyQuizFurigana();
+    }
+  });
+
+  // 10. BOOT
+  loadState();
+  initDictFilters();
+  updateWrongBadge();
+  renderHome();
+});
+</script>
+</body>
+</html>
